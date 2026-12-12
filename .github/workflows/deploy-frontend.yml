@@ -5,7 +5,7 @@ on:
   push:
     branches:
       - master
-      - frontend
+
 
   workflow_dispatch:
 

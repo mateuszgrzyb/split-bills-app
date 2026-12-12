@@ -1,247 +1,231 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
-  LayoutDashboard,
-  Users,
-  Receipt,
-  Settings,
-  LogOut,
+  ChartColumn,
   Plus,
-  ArrowUpRight,
-  ArrowDownLeft,
-  X,
+  Receipt,
+  UserPlus,
+  Users,
+  Wallet,
 } from "lucide-react";
 
-const initialExpenses = [
-  {
-    id: 1,
-    title: "Dinner at restaurant",
-    group: "Kraków Trip",
-    amount: 120,
-    paidBy: "John",
-    date: "Nov 06",
-  },
-  {
-    id: 2,
-    title: "Apartment booking",
-    group: "Kraków Trip",
-    amount: 360,
-    paidBy: "Sarah",
-    date: "Nov 05",
-  },
-  {
-    id: 3,
-    title: "Groceries",
-    group: "Apartment",
-    amount: 85,
-    paidBy: "You",
-    date: "Nov 04",
-  },
-];
+import { useAuth } from "@/auth";
+import { RankedBarChart } from "@/components/Charts";
+import {
+  EmptyState,
+  ErrorAlert,
+  ExpenseRow,
+  GroupRow,
+  ListSkeleton,
+  PageHeader,
+  StatCard,
+} from "@/components/Lists";
+import {
+  CreateGroupDialog,
+  ExpenseDialog,
+  JoinGroupDialog,
+} from "@/components/Modals";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  formatMoney,
+  loadGroupsWithDetails,
+  payerName,
+  spendByGroup,
+  sumAmounts,
+  useLoader,
+} from "@/data";
+
+const RECENT_LIMIT = 6;
+const GROUPS_LIMIT = 5;
+
+function greeting(date) {
+  const h = date.getHours();
+  if (h < 12) return "Good morning";
+  if (h < 18) return "Good afternoon";
+  return "Good evening";
+}
 
 export default function DashboardPage() {
-  const [expenses, setExpenses] = useState(initialExpenses);
-  const [modalOpen, setModalOpen] = useState(false);
-  const [title, setTitle] = useState("");
-  const [amount, setAmount] = useState("");
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const { data: groups, error, reload } = useLoader(loadGroupsWithDetails);
+  const [dialog, setDialog] = useState(null); // "expense" | "create" | "join"
+  const now = new Date();
 
-  const total = expenses.reduce((sum, expense) => sum + expense.amount, 0);
-
-  function addExpense(e) {
-    e.preventDefault();
-
-    if (!title || Number(amount) <= 0) return;
-
-    setExpenses([
-      {
-        id: Date.now(),
-        title,
-        group: "Kraków Trip",
-        amount: Number(amount),
-        paidBy: "You",
-        date: "Today",
-      },
-      ...expenses,
-    ]);
-
-    setTitle("");
-    setAmount("");
-    setModalOpen(false);
-  }
+  const allExpenses = (groups ?? [])
+    .flatMap((g) => g.expenses.map((e) => ({ ...e, group: g })))
+    .sort((a, b) => b.paid_at.localeCompare(a.paid_at) || b.id - a.id);
+  const byGroup = groups ? spendByGroup(groups) : [];
+  const hasGroups = groups?.length > 0;
+  const openGroup = (g) => navigate(`/dashboard/groups/${g.id}`);
 
   return (
-    <div className="dashboard-layout">
-      <aside className="sidebar">
-        <Link to="/" className="logo">
-          split-bills
-        </Link>
+    <>
+      <PageHeader
+        eyebrow={now.toLocaleDateString("en-GB", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+        })}
+        title={`${greeting(now)}, ${user.username} 👋`}
+        description="Here's what's happening with your shared expenses."
+      >
+        <Button
+          size="lg"
+          disabled={!groups}
+          onClick={() => setDialog(hasGroups ? "expense" : "create")}
+        >
+          <Plus />{" "}
+          {groups && !hasGroups ? "Create your first group" : "Add expense"}
+        </Button>
+      </PageHeader>
 
-        <span className="sidebar-label">MENU</span>
+      <ErrorAlert error={error} onRetry={reload} />
 
-        <a className="sidebar-link active">
-          <LayoutDashboard /> Overview
-        </a>
-        <a className="sidebar-link">
-          <Users /> Groups
-        </a>
-        <a className="sidebar-link">
-          <Receipt /> Expenses
-        </a>
+      <section className="grid gap-4 sm:grid-cols-3">
+        <StatCard
+          title="Total group spending"
+          icon={Receipt}
+          value={groups && formatMoney(sumAmounts(allExpenses))}
+        />
+        <StatCard
+          title="Paid by you"
+          icon={Wallet}
+          accent
+          value={
+            groups &&
+            formatMoney(
+              sumAmounts(
+                allExpenses.filter((e) => e.paid_by_user_id === user.id),
+              ),
+            )
+          }
+        />
+        <StatCard title="Your groups" icon={Users} value={groups?.length} />
+      </section>
 
-        <div className="sidebar-bottom">
-          <a className="sidebar-link">
-            <Settings /> Settings
-          </a>
-          <Link to="/" className="sidebar-link">
-            <LogOut /> Log out
-          </Link>
-        </div>
-      </aside>
+      <section className="mt-6 grid gap-6 lg:grid-cols-[1.6fr_1fr]">
+        <Card>
+          <CardHeader>
+            <CardTitle>Recent expenses</CardTitle>
+            <CardDescription>
+              Latest spending across all your groups
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {!groups ? (
+              <ListSkeleton />
+            ) : allExpenses.length === 0 ? (
+              <EmptyState title="No expenses yet">
+                {hasGroups
+                  ? "Add the first one and it will show up here."
+                  : "Create or join a group to start tracking expenses."}
+              </EmptyState>
+            ) : (
+              <ul>
+                {allExpenses.slice(0, RECENT_LIMIT).map((expense) => (
+                  <ExpenseRow
+                    key={expense.id}
+                    expense={expense}
+                    to={`/dashboard/groups/${expense.group.id}`}
+                    subtitle={`${expense.group.name} · Paid by ${payerName(expense.group, expense.paid_by_user_id, user)}`}
+                  />
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
 
-      <main className="dashboard-main">
-        <header className="dashboard-header">
-          <div>
-            <span className="muted">MONDAY, NOVEMBER 7, 2026</span>
-            <h1>Good morning, John 👋</h1>
-            <p>Here's what's happening with your expenses.</p>
-          </div>
-
-          <button className="button" onClick={() => setModalOpen(true)}>
-            <Plus size={18} /> Add expense
-          </button>
-        </header>
-
-        <section className="stats-grid">
-          <StatCard
-            title="Total expenses"
-            value={`€${total.toFixed(2)}`}
-            icon={<Receipt />}
-          />
-          <StatCard
-            title="You are owed"
-            value="€125.00"
-            icon={<ArrowDownLeft />}
-            positive
-          />
-          <StatCard title="You owe" value="€45.00" icon={<ArrowUpRight />} />
-        </section>
-
-        <section className="dashboard-content">
-          <div className="panel expenses-panel">
-            <div className="panel-header">
-              <div>
-                <h2>Recent expenses</h2>
-                <p>Your latest shared transactions</p>
+        <div className="grid content-start gap-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Your groups</CardTitle>
+              <CardDescription>Shared spaces</CardDescription>
+              {groups?.length > GROUPS_LIMIT && (
+                <CardAction>
+                  <Button variant="link" size="sm" asChild>
+                    <Link to="/dashboard/groups">See all</Link>
+                  </Button>
+                </CardAction>
+              )}
+            </CardHeader>
+            <CardContent className="grid gap-3">
+              {!groups ? (
+                <ListSkeleton rows={2} />
+              ) : (
+                hasGroups && (
+                  <ul>
+                    {groups.slice(0, GROUPS_LIMIT).map((group) => (
+                      <GroupRow key={group.id} group={group} />
+                    ))}
+                  </ul>
+                )
+              )}
+              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                <Button
+                  variant="outline"
+                  className="border-dashed"
+                  onClick={() => setDialog("create")}
+                >
+                  <Plus /> New group
+                </Button>
+                <Button
+                  variant="outline"
+                  className="border-dashed"
+                  onClick={() => setDialog("join")}
+                >
+                  <UserPlus /> Join with code
+                </Button>
               </div>
-              <button className="text-button">View all</button>
-            </div>
+            </CardContent>
+          </Card>
 
-            <div className="expense-list">
-              {expenses.map((expense) => (
-                <div className="expense-item" key={expense.id}>
-                  <div className="expense-icon">
-                    <Receipt />
-                  </div>
-
-                  <div className="expense-details">
-                    <strong>{expense.title}</strong>
-                    <span>
-                      {expense.group} · Paid by {expense.paidBy}
-                    </span>
-                  </div>
-
-                  <div className="expense-amount">
-                    <strong>€{expense.amount.toFixed(2)}</strong>
-                    <span>{expense.date}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="panel groups-panel">
-            <div className="panel-header">
-              <div>
-                <h2>Your groups</h2>
-                <p>Shared spaces</p>
-              </div>
-              <button className="text-button">See all</button>
-            </div>
-
-            <Group name="Kraków Trip" members="4 members" amount="€480.00" />
-            <Group name="Apartment" members="3 members" amount="€215.00" />
-
-            <button className="create-group">
-              <Plus size={16} /> Create new group
-            </button>
-          </div>
-        </section>
-      </main>
-
-      {modalOpen && (
-        <div className="modal-overlay">
-          <div className="modal">
-            <div className="panel-header">
-              <h2>Add expense</h2>
-              <button onClick={() => setModalOpen(false)}>
-                <X />
-              </button>
-            </div>
-
-            <form onSubmit={addExpense}>
-              <label>Expense name</label>
-              <input
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. Dinner"
-                required
-              />
-
-              <label>Amount (€)</label>
-              <input
-                type="number"
-                min="0.01"
-                step="0.01"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                placeholder="0.00"
-                required
-              />
-
-              <button className="button full-width" type="submit">
-                Save expense
-              </button>
-            </form>
-          </div>
+          {byGroup.length > 1 && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <ChartColumn className="size-4 text-muted-foreground" />{" "}
+                  Spending by group
+                </CardTitle>
+                <CardDescription>
+                  Total of all expenses in each group
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <RankedBarChart data={byGroup} />
+              </CardContent>
+            </Card>
+          )}
         </div>
+      </section>
+
+      {dialog === "expense" && (
+        <ExpenseDialog
+          groups={groups}
+          onClose={() => setDialog(null)}
+          onSaved={() => {
+            setDialog(null);
+            reload();
+          }}
+        />
       )}
-    </div>
-  );
-}
-
-function StatCard({ title, value, icon, positive }) {
-  return (
-    <div className="stat-card">
-      <div className="stat-top">
-        <span>{title}</span>
-        <div className="stat-icon">{icon}</div>
-      </div>
-      <h2 className={positive ? "positive" : ""}>{value}</h2>
-    </div>
-  );
-}
-
-function Group({ name, members, amount }) {
-  return (
-    <div className="group-item">
-      <div className="group-avatar">
-        <Users />
-      </div>
-      <div>
-        <strong>{name}</strong>
-        <span>{members}</span>
-      </div>
-      <strong>{amount}</strong>
-    </div>
+      {dialog === "create" && (
+        <CreateGroupDialog
+          onClose={() => setDialog(null)}
+          onCreated={openGroup}
+        />
+      )}
+      {dialog === "join" && (
+        <JoinGroupDialog onClose={() => setDialog(null)} onJoined={openGroup} />
+      )}
+    </>
   );
 }
