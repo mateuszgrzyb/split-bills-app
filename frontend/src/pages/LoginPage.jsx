@@ -66,7 +66,8 @@ export default function LoginPage() {
         </form>
 
         <div className="auth-footer">
-          New to split-bills? <a href="mailto:support@example.com">Create an account</a>
+          New to split-bills?{" "}
+          <a href="mailto:support@example.com">Create an account</a>
         </div>
       </div>
     </div>

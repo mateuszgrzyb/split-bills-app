@@ -1,7 +1,7 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap");
 
 :root {
-  font-family: 'DM Sans', sans-serif;
+  font-family: "DM Sans", sans-serif;
   color: #202b25;
   background: #f8faf8;
   font-synthesis: none;
@@ -27,7 +27,8 @@ a {
   color: inherit;
 }
 
-button, input {
+button,
+input {
   font: inherit;
 }
 
@@ -36,7 +37,7 @@ button {
 }
 
 .logo {
-  font-family: 'Manrope', sans-serif;
+  font-family: "Manrope", sans-serif;
   font-size: 25px;
   font-weight: 800;
   letter-spacing: -1.5px;
@@ -54,7 +55,7 @@ button {
   border: 0;
   border-radius: 9px;
   font-weight: 600;
-  transition: .2s;
+  transition: 0.2s;
 }
 
 .button:hover {
@@ -107,13 +108,13 @@ button {
 .hero {
   min-height: 570px;
   display: grid;
-  grid-template-columns: 1.2fr .8fr;
+  grid-template-columns: 1.2fr 0.8fr;
   align-items: center;
   gap: 70px;
 }
 
 .hero h1 {
-  font-family: 'Manrope', sans-serif;
+  font-family: "Manrope", sans-serif;
   font-size: clamp(42px, 5vw, 65px);
   letter-spacing: -3px;
   line-height: 1.12;
@@ -206,7 +207,7 @@ button {
 .section-heading h2 {
   font-size: 32px;
   margin-top: 15px;
-  font-family: 'Manrope', sans-serif;
+  font-family: "Manrope", sans-serif;
 }
 
 .feature-grid {
@@ -288,7 +289,7 @@ footer {
 }
 
 .auth-card h1 {
-  font-family: 'Manrope', sans-serif;
+  font-family: "Manrope", sans-serif;
   font-size: 29px;
   margin: 12px 0;
 }
@@ -422,7 +423,7 @@ input:focus {
 }
 
 .dashboard-header h1 {
-  font-family: 'Manrope', sans-serif;
+  font-family: "Manrope", sans-serif;
   font-size: 28px;
   margin: 10px 0;
 }
@@ -438,7 +439,8 @@ input:focus {
   gap: 20px;
 }
 
-.stat-card, .panel {
+.stat-card,
+.panel {
   background: white;
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -463,7 +465,7 @@ input:focus {
 .stat-card h2 {
   font-size: 28px;
   margin-top: 22px;
-  font-family: 'Manrope', sans-serif;
+  font-family: "Manrope", sans-serif;
 }
 
 .positive {
@@ -511,7 +513,8 @@ input:focus {
   border-top: 1px solid var(--border);
 }
 
-.expense-icon, .group-avatar {
+.expense-icon,
+.group-avatar {
   width: 40px;
   height: 40px;
   display: grid;
@@ -526,7 +529,8 @@ input:focus {
   width: 18px;
 }
 
-.expense-details, .expense-amount {
+.expense-details,
+.expense-amount {
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -537,11 +541,13 @@ input:focus {
   flex: 1;
 }
 
-.expense-details strong, .expense-amount strong {
+.expense-details strong,
+.expense-amount strong {
   font-size: 12px;
 }
 
-.expense-details span, .expense-amount span {
+.expense-details span,
+.expense-amount span {
   color: var(--muted);
   font-size: 10px;
 }
@@ -682,7 +688,8 @@ input:focus {
     margin: 0 15px 0 0;
   }
 
-  .sidebar-label, .sidebar-bottom {
+  .sidebar-label,
+  .sidebar-bottom {
     display: none;
   }
 

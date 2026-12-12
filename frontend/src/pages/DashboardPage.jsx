@@ -9,13 +9,34 @@ import {
   Plus,
   ArrowUpRight,
   ArrowDownLeft,
-  X
+  X,
 } from "lucide-react";
 
 const initialExpenses = [
-  { id: 1, title: "Dinner at restaurant", group: "Kraków Trip", amount: 120, paidBy: "John", date: "Nov 06" },
-  { id: 2, title: "Apartment booking", group: "Kraków Trip", amount: 360, paidBy: "Sarah", date: "Nov 05" },
-  { id: 3, title: "Groceries", group: "Apartment", amount: 85, paidBy: "You", date: "Nov 04" },
+  {
+    id: 1,
+    title: "Dinner at restaurant",
+    group: "Kraków Trip",
+    amount: 120,
+    paidBy: "John",
+    date: "Nov 06",
+  },
+  {
+    id: 2,
+    title: "Apartment booking",
+    group: "Kraków Trip",
+    amount: 360,
+    paidBy: "Sarah",
+    date: "Nov 05",
+  },
+  {
+    id: 3,
+    title: "Groceries",
+    group: "Apartment",
+    amount: 85,
+    paidBy: "You",
+    date: "Nov 04",
+  },
 ];
 
 export default function DashboardPage() {
@@ -51,17 +72,29 @@ export default function DashboardPage() {
   return (
     <div className="dashboard-layout">
       <aside className="sidebar">
-        <Link to="/" className="logo">split-bills</Link>
+        <Link to="/" className="logo">
+          split-bills
+        </Link>
 
         <span className="sidebar-label">MENU</span>
 
-        <a className="sidebar-link active"><LayoutDashboard /> Overview</a>
-        <a className="sidebar-link"><Users /> Groups</a>
-        <a className="sidebar-link"><Receipt /> Expenses</a>
+        <a className="sidebar-link active">
+          <LayoutDashboard /> Overview
+        </a>
+        <a className="sidebar-link">
+          <Users /> Groups
+        </a>
+        <a className="sidebar-link">
+          <Receipt /> Expenses
+        </a>
 
         <div className="sidebar-bottom">
-          <a className="sidebar-link"><Settings /> Settings</a>
-          <Link to="/" className="sidebar-link"><LogOut /> Log out</Link>
+          <a className="sidebar-link">
+            <Settings /> Settings
+          </a>
+          <Link to="/" className="sidebar-link">
+            <LogOut /> Log out
+          </Link>
         </div>
       </aside>
 
@@ -90,11 +123,7 @@ export default function DashboardPage() {
             icon={<ArrowDownLeft />}
             positive
           />
-          <StatCard
-            title="You owe"
-            value="€45.00"
-            icon={<ArrowUpRight />}
-          />
+          <StatCard title="You owe" value="€45.00" icon={<ArrowUpRight />} />
         </section>
 
         <section className="dashboard-content">
@@ -116,7 +145,9 @@ export default function DashboardPage() {
 
                   <div className="expense-details">
                     <strong>{expense.title}</strong>
-                    <span>{expense.group} · Paid by {expense.paidBy}</span>
+                    <span>
+                      {expense.group} · Paid by {expense.paidBy}
+                    </span>
                   </div>
 
                   <div className="expense-amount">
@@ -203,7 +234,9 @@ function StatCard({ title, value, icon, positive }) {
 function Group({ name, members, amount }) {
   return (
     <div className="group-item">
-      <div className="group-avatar"><Users /></div>
+      <div className="group-avatar">
+        <Users />
+      </div>
       <div>
         <strong>{name}</strong>
         <span>{members}</span>
