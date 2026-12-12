@@ -47,6 +47,13 @@ jobs:
         env:
           VITE_API_URL: ${{ vars.VITE_API_URL }}
 
+      # GitHub Pages has no SPA fallback: a reload on /register or /dashboard
+      # finds no file and gets 404.html, so make that the app itself and let
+      # React Router render the route
+      - name: Add SPA fallback page
+        run: cp dist/index.html dist/404.html
+        working-directory: frontend
+
       - name: Setup GitHub Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
 

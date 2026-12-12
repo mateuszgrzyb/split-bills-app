@@ -28,6 +28,17 @@ COOKIE = "refresh_token"
 COOKIE_PATH = "/auth"  # cookie is only sent to /auth/*; keep in sync with prefix
 
 
+def _clear_cookie(response: Response) -> None:
+    # attributes must match the ones it was set with, or browsers keep the cookie
+    response.delete_cookie(
+        COOKIE,
+        path=COOKIE_PATH,
+        httponly=True,
+        secure=SETTINGS.cookie_secure,
+        samesite=SETTINGS.cookie_samesite,
+    )
+
+
 def _unauthorized(detail: str = "Invalid credentials") -> HTTPException:
     return HTTPException(status.HTTP_401_UNAUTHORIZED, detail)
 
@@ -45,7 +56,7 @@ async def _issue_tokens(
         max_age=SETTINGS.refresh_ttl_days * 86400,
         httponly=True,
         secure=SETTINGS.cookie_secure,
-        samesite="lax",
+        samesite=SETTINGS.cookie_samesite,
         path=COOKIE_PATH,
     )
     return create_access_token(user_id)
@@ -125,7 +136,7 @@ async def refresh(
             {"detail": "Refresh token reuse detected"},
             status_code=status.HTTP_401_UNAUTHORIZED,
         )
-        rejected.delete_cookie(COOKIE, path=COOKIE_PATH)
+        _clear_cookie(rejected)
         return rejected
 
     user = await session.get(User, user_id)
@@ -152,7 +163,7 @@ async def logout(
             await session.commit()
         except jwt.PyJWTError:
             pass  # expired/garbage token: nothing to revoke, still clear the cookie
-    response.delete_cookie(COOKIE, path=COOKIE_PATH)
+    _clear_cookie(response)
 
 
 @router.get("/me")
