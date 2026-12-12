@@ -14,17 +14,32 @@ ORM: SQLAlchemy
 
 Aktualny stan
 
-Backend udostępnia stronę informacyjną oraz GET /api/health.
+Backend udostępnia rejestrację i logowanie, zarządzanie grupami oraz wydatkami grupowymi, a także GET /api/health.
 
-Modele bazy obejmują użytkowników, grupy, uczestników i rachunki.
+Uwierzytelnieni użytkownicy mogą tworzyć grupy, dołączać do nich za pomocą udostępnianego kodu i wspólnie zarządzać wydatkami.
 
-Tabele można utworzyć w PostgreSQL na podstawie modeli.
+Kwoty wydatków są przechowywane jako wartości dziesiętne z dokładnością do dwóch miejsc po przecinku.
 
-Frontend jest demonstracyjnym widokiem z przykładowymi danymi.
+Frontend nadal jest demonstracyjnym widokiem z przykładowymi danymi i nie korzysta jeszcze z API grup.
 
-Formularz wydatku działa tylko w przeglądarce — dane nie są jeszcze zapisywane przez API.
+## Grupy i wydatki
 
-Endpointy CRUD dla grup i rachunków są do przygotowania.
+Wszystkie endpointy grup wymagają tokenu Bearer uzyskanego przez `/auth/login`. Właściciel grupy zostaje jej pierwszym członkiem. Dołączanie jest idempotentne: ponowne użycie własnego kodu zaproszenia zwraca grupę bez tworzenia duplikatu członkostwa. Członkowie mogą wyświetlać szczegóły i wspólnie dodawać, edytować oraz usuwać wydatki; użytkownicy spoza grupy otrzymują 404.
+
+| Metoda | Endpoint | Opis |
+| --- | --- | --- |
+| `POST` | `/groups` | Tworzy grupę (`{"name": "Wyjazd"}`); odpowiedź zawiera identyfikator i kod zaproszenia. |
+| `GET` | `/groups` | Zwraca grupy bieżącego użytkownika. |
+| `POST` | `/groups/join` | Dołącza do grupy przez `{"invite_code": "..."}`. |
+| `GET` | `/groups/{group_id}` | Zwraca szczegóły grupy i jej członków. |
+| `GET` | `/groups/{group_id}/expenses` | Zwraca wydatki grupy. |
+| `POST` | `/groups/{group_id}/expenses` | Dodaje wydatek (`{"name": "Bilety", "amount": "125.50"}`). |
+| `PATCH` | `/groups/{group_id}/expenses/{expense_id}` | Zmienia nazwę i/lub kwotę wydatku. |
+| `DELETE` | `/groups/{group_id}/expenses/{expense_id}` | Usuwa wydatek. |
+
+Kwota musi być dodatnia i mieć maksymalnie dwie cyfry po przecinku. Używaj wartości dziesiętnej, np. `"125.50"`, zamiast obliczeń zmiennoprzecinkowych.
+
+Nowe API używa tabel `expense_groups`, `group_memberships` i `expenses`. Starsze tabele `groups`, `participants` i `bills`, jeśli istnieją w bazie, pozostają nietknięte i ich dane nie są automatycznie przenoszone do nowego API. `create_all()` tworzy brakujące tabele, ale nie modyfikuje istniejących tabel ani nie migruje danych.
 
 Struktura projektu
 
@@ -106,5 +121,5 @@ Uwagi
 
 Dane dostępowe do PostgreSQL przechowuj lokalnie w backend/.env.
 
-Po zmianie modeli ponowne uruchomienie create_tables nie zaktualizuje istniejących kolumn.
+Po zmianie modeli ponowne uruchomienie create_tables nie zaktualizuje istniejących kolumn ani nie przeniesie danych ze starszych tabel.
 
