@@ -5,12 +5,16 @@ export default function LandingPage() {
   return (
     <div className="landing">
       <nav className="navbar">
-        <Link to="/" className="logo">split-bills</Link>
+        <Link to="/" className="logo">
+          split-bills
+        </Link>
 
         <div className="nav-links">
           <a href="#features">Features</a>
           <Link to="/login">Sign in</Link>
-          <Link to="/login" className="button">Get started</Link>
+          <Link to="/login" className="button">
+            Get started
+          </Link>
         </div>
       </nav>
 
@@ -24,9 +28,8 @@ export default function LandingPage() {
           </h1>
 
           <p>
-            Track shared expenses, split bills fairly and always
-            know who owes whom. Less awkward conversations,
-            more memorable moments.
+            Track shared expenses, split bills fairly and always know who owes
+            whom. Less awkward conversations, more memorable moments.
           </p>
 
           <div className="hero-actions">
