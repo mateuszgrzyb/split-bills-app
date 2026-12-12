@@ -5,6 +5,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes.health import router as health_router
 from app.db import Base, engine
+from app.groups import models as groups_models  # noqa: F401
+from app.groups.router import router as groups_router
 from app.users import models as users_models  # noqa: F401
 from app.users.router import router as users_router
 
@@ -38,6 +40,7 @@ app.add_middleware(
 
 app.include_router(health_router)
 app.include_router(users_router)
+app.include_router(groups_router)
 
 
 @app.get("/", tags=["Informacje"])
