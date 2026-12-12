@@ -33,5 +33,13 @@ services:
     volumes:
       - ./backend/app:/app/app
 
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    depends_on:
+      - backend
+
 volumes:
   pgdata:
