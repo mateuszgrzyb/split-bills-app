@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     access_ttl_min: int = 15
     refresh_ttl_days: int = 7
     cookie_secure: bool = False  # True behind HTTPS
+    cors_origins: list[str] = ["*"]
 
 
 SETTINGS = Settings()
